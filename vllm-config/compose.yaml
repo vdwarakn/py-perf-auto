@@ -1,0 +1,21 @@
+services:
+  vllm-server:
+    image: ${CTR_IMAGE:-gar-registry.caas.intel.com/aice/pyt-2.7.1-latest-rel-ub24-vllm-v0.9.0.1_gaudi-1.22.0-2e9b2b3}
+    container_name: ${CTR_NAME_SRV:-vllm-server}
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_NICE
+    security_opt:
+      - no-new-privileges:true
+    ipc: "shareable"
+    runtime: habana
+    ports:
+      - 8000:8000
+    volumes:
+      - /mnt/hf_cache:/mnt/hf_cache
+      - ${WORKDIR:-.}:/workdir
+    env_file:
+     - docker_application.env
+     - docker_local.env
+    entrypoint: vllm serve --config /workdir/vllm-config.yaml
